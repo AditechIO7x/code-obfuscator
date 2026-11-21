@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
+from pathlib import Path
 import base64
 import zlib
 import hashlib
@@ -997,6 +998,15 @@ async def get_languages():
 @app.get("/api/health")
 async def health_check():
     return {"status": "healthy", "version": "1.0.0"}
+
+# The game is a standalone page kept at the repository root, outside this module.
+GAME_FILE = Path(__file__).resolve().parent.parent / "game.html"
+
+@app.get("/game", response_class=HTMLResponse)
+async def game():
+    if not GAME_FILE.is_file():
+        raise HTTPException(status_code=404, detail="Game not found")
+    return GAME_FILE.read_text(encoding="utf-8")
 
 if __name__ == "__main__":
     import uvicorn
